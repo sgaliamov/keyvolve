@@ -64,6 +64,7 @@ Preserve the author's narrative and personal experience. Do not turn the article
 
 - Prefer clear, direct language over unnecessarily sophisticated vocabulary.
 - Preserve personality, opinions, humour, and imperfections where intentional.
+- Keep the author's provocative claims and bold hypotheses engaging; distinguish speculation from fact without softening the voice.
 - Admit uncertainty rather than pretending to know.
 - Avoid generic filler, excessive explanations, and unnecessary conclusions.
 - Never use the long dash (—). Use a plain hyphen-minus (-) with spaces around it.
