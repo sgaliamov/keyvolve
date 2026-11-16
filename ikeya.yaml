@@ -208,7 +208,7 @@ evaluator:
   handsImbalance: { type: max, value: 5, weight: 0.5 }
 
   # Same-finger row-switch cost / all presses (adjacent row = 1, top <-> bottom = 2).
-  # rowSwitchRatio: { type: max, value: 8, weight: 1 }
+  rowSwitchRatio: { type: max, value: 5, weight: 0.1 }
 
   # Hand switches / all presses.
   handSwitchRatio: { type: max, value: 40, weight: 10 }
@@ -222,7 +222,7 @@ evaluator:
   # Left/right roll count asymmetry.
   rollImbalance: { type: max, value: 5, weight: 0.75 }
 
-  # Left/right row-switch cost asymmetry.
+  # Left/right same-finger row-switch cost asymmetry (each switch uses one finger).
   rowSwitchImbalance: { type: max, value: 10, weight: 0.01 }
 
   # Left/right streak-length asymmetry.
@@ -294,23 +294,23 @@ evaluate:
   # One or more layout CSVs to score.
   input:
     - data/layouts.csv
-    - data/layouts.0.csv
-    - data/layouts.1.csv
-    - data/layouts.2.csv
-    - data/layouts.3.csv
-    - data/layouts.4.csv
-    - data/layouts.5.csv
-    - data/layouts.6.csv
-    - data/layouts.7.csv
-    - data/layouts.8.csv
-    - data/layouts.9.csv
-    - data/layouts.10.csv
-    - data/layouts.11.csv
-    - data/layouts.12.csv
-    - data/layouts.known.csv
+    # - data/layouts.0.csv
+    # - data/layouts.1.csv
+    # - data/layouts.2.csv
+    # - data/layouts.3.csv
+    # - data/layouts.4.csv
+    # - data/layouts.5.csv
+    # - data/layouts.6.csv
+    # - data/layouts.7.csv
+    # - data/layouts.8.csv
+    # - data/layouts.9.csv
+    # - data/layouts.10.csv
+    # - data/layouts.11.csv
+    # - data/layouts.12.csv
+    # - data/layouts.known.csv
     # - data/layouts.all.csv
   # Output CSV for scored layouts. Omit to rewrite each input file in place.
-  output: data/layouts.all.csv
+  # output: data/layouts.all.csv
   # Number of best layouts printed to stdout.
   print: 5
   # Orientation used when saving layouts; left mirrors twin layouts.

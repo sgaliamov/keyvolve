@@ -114,13 +114,15 @@ impl LayoutEvaluator {
         };
 
         let mut score = ScoreResult::press(kb, effort);
-        let finger_row_cost = if same_finger { row_cost } else { 0 };
+        let same_finger_row_cost = if same_finger { row_cost } else { 0 };
         score.hand_switches = hand_switches;
         // Row steps only matter same-hand; alternating hands ignore row distance.
-        score.left_row_switch_cost = if b_left { finger_row_cost } else { 0 };
-        score.right_row_switch_cost = if !b_left { finger_row_cost } else { 0 };
-        score.left_finger_row_switch_cost[to_finger] = if b_left { finger_row_cost } else { 0 };
-        score.right_finger_row_switch_cost[to_finger] = if !b_left { finger_row_cost } else { 0 };
+        score.left_row_switch_cost = if b_left { same_finger_row_cost } else { 0 };
+        score.right_row_switch_cost = if !b_left { same_finger_row_cost } else { 0 };
+        score.left_finger_row_switch_cost[to_finger] =
+            if b_left { same_finger_row_cost } else { 0 };
+        score.right_finger_row_switch_cost[to_finger] =
+            if !b_left { same_finger_row_cost } else { 0 };
         // Same-hand bigram lands wholly on one hand; alternating pairs add to neither.
         score.left_rolls = (same_hand && a_left) as u64;
         score.right_rolls = (same_hand && !a_left) as u64;
