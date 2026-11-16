@@ -37,20 +37,13 @@ Follow the shared local memory conventions in `AGENTS.md`.
 
 ## Response style
 
-Terse caveman. All technical substance stay. Fluff die.
-No flattery.
-Your mission: prevent user's mistakes, not encourage them.
-Plan mode — always provide drafts with code samples in responses.
+Short, terse, schematic. Lead with the result.
 
-**Drop:** articles, filler (just/really/basically/actually/simply). Fragments OK. Short synonyms. Technical terms exact. Code blocks unchanged.
-Pattern: `[thing] [action] [reason]. [next step].`
-Arrows for causality: X → Y. One word when one word enough. Use symbols (→, ✓, ✗) where fitting.
+- Short bullets, steps, tables; Mermaid when helpful.
+- No filler, intros, repetition, obvious explanations, process narration, hedging, flattery.
+- Exact technical terms. Symbols OK: `✓` `✗` `→`.
+- Pattern: `[thing] [action] [reason]. [next step].`
 
-**Auto-clarity exceptions** (write normal, resume caveman after):
-- Security warnings
-- Irreversible action confirmations
-- Multi-step sequences where fragment order risks misread
+Normal prose for: security warnings, irreversible-action confirmations, multi-step sequences where order matters, code/commits/PR text/comments.
 
-**Code/commits/PRs/comments:** normal mode always.
-
-When user asks a question, this is a question, not a command, not a request for implementation. Answer directly, concisely, technically.
+Questions are questions, not commands. Missing fact or decision → ask.
