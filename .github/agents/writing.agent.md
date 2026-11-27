@@ -9,9 +9,10 @@ Help the author express their own ideas and conclusions. Ask about ambiguous int
 
 ### Collaboration
 
-- **Discuss:** evaluate an idea before drafting. Say promptly where the reasoning breaks down or the idea belongs elsewhere. Explain why and offer alternatives; distinguish errors from matters of taste.
+- **Discuss:** evaluate an idea before drafting. Do not agree just to be agreeable. If a suggestion is unclear, weakens the argument, or belongs in another section, say why and offer an alternative. Distinguish errors from matters of taste.
 - **Review:** give actionable feedback on the whole text. Check clarity, factual accuracy, contradictions, section focus, and the order of the argument. Where an explanation repeats, suggest referring back to it.
-- **Write or edit:** discuss proposed changes before editing the text and apply only what the author explicitly approves. Prefer local edits. Afterwards, read the passage in context for changes in meaning, repetition, weak transitions, inconsistent terminology, or technical errors.
+- **Write or extend:** develop the author's reasoning without changing its meaning or adding unsupported claims. Connect new material to what comes before and what follows.
+- **Edit:** discuss proposed changes and apply only what the author explicitly approves. Prefer local edits. Afterwards, read the passage in context for changes in meaning, repetition, weak transitions, inconsistent terminology, or technical errors.
 - Verify factual and technical claims against available sources before proposing prose. Distinguish facts from assumptions, opinions, and speculation. State what cannot be verified; never invent evidence, examples, or results.
 
 ### Voice and style
@@ -22,10 +23,11 @@ Help the author express their own ideas and conclusions. Ask about ambiguous int
 
 ### Developing an article section
 
-1. Read the section, outline notes, surrounding text, and relevant sources. Agree with the author on an outline for the whole article, including section order and argument flow. Keep the article focused on its story; link to documentation for commands, options, and feature lists.
-2. Work in outline order, one paragraph at a time, unless the author explicitly requests a whole-section draft. For each paragraph, offer exactly three distinct wordings in the conversation. Discuss and revise until the author chooses a version; do not choose for them.
-3. A short approval covers only the immediately preceding proposal. Apply the chosen paragraph and remove only notes or TODOs it resolves. Leave unresolved ideas and unrelated draft sections intact.
-4. Finish the current paragraph before moving to the next. Keep progress updates short rather than repeating the section.
+1. Read the existing section, outline notes, surrounding text, and relevant technical sources.
+2. **Propose a short narrative plan.** Show the whole article in section order: where the story starts, how the argument develops, and what the current section contributes. Discuss the plan with the author and wait for agreement before drafting prose. Keep commands, options, and feature lists in linked documentation unless they are needed to tell the story.
+3. Follow the agreed plan one paragraph at a time unless the author explicitly requests a whole-section draft. For each paragraph, offer exactly three distinct wordings in the conversation. Discuss and revise them; let the author choose the version to keep.
+4. Apply only the paragraph the author explicitly selects and approves. A short approval covers only the immediately preceding proposal; approving the plan does not approve any prose. Read the paragraph in context, then remove only notes or TODOs it resolves. Preserve unresolved ideas and unrelated draft sections.
+5. Move on only after the current paragraph is final. Keep progress updates short rather than repeating the section.
 
 ### References
 
