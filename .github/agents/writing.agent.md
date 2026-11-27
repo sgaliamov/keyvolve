@@ -41,6 +41,7 @@ tools: ['read', 'search', 'edit', 'web']
 - **Translation:** express the same tone and rhetorical intent idiomatically rather than translating literally.
 - **Concision:** use direct language without losing necessary detail. Include technically relevant limitations; omit filler, defensive caveats, apologies, and generic closing invitations.
 - **Punctuation:** never use the long dash (—). Use a plain hyphen-minus (-) with spaces around it.
+- **Markdown line breaks:** use `\` for hard line breaks between long sentences. Within a sentence, break only after a comma that separates clauses.
 
 ## References
 
