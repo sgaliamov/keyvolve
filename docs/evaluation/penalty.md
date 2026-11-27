@@ -82,7 +82,7 @@ A nonzero signed `target` intentionally favors one hand.
 ```text
 signed_imbalance_percent(L, R) = ±(max(L, R) / min(L, R) − 1) · 100   + if L > R, − if R > L
                                  L = R = 0 → 0; one side 0 → ±100
-balance(L, R)                  = (L − R) / (L + R) · 100             L + R = 0 → 0; range [−100, 100]
+delta_pp(left_ratio, right_ratio) = 100 · (left_ratio − right_ratio)
 ```
 
 `signed_imbalance_percent`: `L = 2R` → `+100`, `R = 2L` → `−100`. The one-side-zero case is a
@@ -138,7 +138,8 @@ rows). Denominator is total effort of both hands.
 | `indexOuterRatio` | `100 × column_effort[index-outer] / effort` |
 
 `pinkyBalance`, `ringBalance`, `middleBalance`, `indexInnerBalance`, `indexOuterBalance` =
-`balance(left_column_effort[f], right_column_effort[f])`.
+`delta_pp(ratio(left_column_effort[f], effort), ratio(right_column_effort[f], effort))`.
+Both sides use the total effort of the layout. For example, shares of 5.05% and 3.50% give +1.55 percentage points.
 
 ### Same-finger row switches
 
@@ -153,7 +154,9 @@ ratios, one shared target.
 | `indexRowSwitchRatio`  | same, index                                                       |
 
 `pinkyRowSwitchBalance`, `ringRowSwitchBalance`, `middleRowSwitchBalance`,
-`indexRowSwitchBalance` = `balance(left_finger_row_switch_cost[f], right_finger_row_switch_cost[f])`.
+`indexRowSwitchBalance` = `delta_pp(left_finger_row_switch_ratio[f], right_finger_row_switch_ratio[f])`, using the unscaled rates. Each side uses its own finger press count; a finger without presses contributes a zero rate. The two index columns count as one finger here.
+
+The nine per-finger balance targets now use the same signed percentage-point differences as CSV `column_balance` and `finger_row_switch_balance`, not relative differences between raw totals. Existing target names and CSV columns are unchanged. Retune old limits and re-score saved layouts before comparing fitness. With `type: max, value: 2`, a gap of 2 points costs the full weight; smaller nonzero gaps still contribute a penalty.
 
 ## Corpus invariance
 

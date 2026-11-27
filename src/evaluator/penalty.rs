@@ -44,11 +44,11 @@
 //! | `row_switch_imbalance` | left/right same-finger row-step asymmetry |
 //! | `streak_imbalance`   | left/right run-length asymmetry  |
 //! | `home_row_balance`   | home row left/right balance (absolute value) |
-//! | `pinky_balance`      | pinky column left/right balance (default: 15%, weight 0.5) |
-//! | `ring_balance`       | ring column left/right balance (default: 15%, weight 0.5) |
-//! | `middle_balance`     | middle column left/right balance (default: 15%, weight 0.5) |
-//! | `index_inner_balance`| index-inner column left/right balance (default: 15%, weight 0.5) |
-//! | `index_outer_balance`| index-outer column left/right balance (default: 15%, weight 0.5) |
+//! | `pinky_balance`      | left minus right pinky effort share (percentage points) |
+//! | `ring_balance`       | left minus right ring effort share (percentage points) |
+//! | `middle_balance`     | left minus right middle effort share (percentage points) |
+//! | `index_inner_balance`| left minus right index-inner effort share (percentage points) |
+//! | `index_outer_balance`| left minus right index-outer effort share (percentage points) |
 //! | `left_pinky_row_switch_ratio` | pinky same-finger row-switch ratio cap on left hand |
 //! | `right_pinky_row_switch_ratio` | pinky same-finger row-switch ratio cap on right hand |
 //! | `left_ring_row_switch_ratio` | ring same-finger row-switch ratio cap on left hand |
@@ -606,7 +606,7 @@ mod tests {
         let config = LayoutEvaluatorConfig {
             sharpness: 4.0,
             targets: Targets {
-                pinky_row_switch_balance: Some(Target::max(10.0, 0.25)),
+                pinky_row_switch_balance: Some(Target::max(2.0, 0.25)),
                 ..Default::default()
             },
             ..Default::default()
@@ -614,10 +614,15 @@ mod tests {
         let score = ScoreResult {
             left_finger_row_switch_cost: [11, 0, 0, 0],
             right_finger_row_switch_cost: [9, 0, 0, 0],
+            left_column_count: [100, 0, 0, 0, 0],
+            right_column_count: [100, 0, 0, 0, 0],
             ..Default::default()
         };
 
-        assert!((score.pinky_row_switch_balance() - 10.0).abs() < 1e-9);
+        let term = score.breakdown(&config)[0];
+        assert_eq!(term.value, score.pinky_row_switch_balance());
+        assert!((term.value - 2.0).abs() < 1e-9);
+        assert_eq!(penalty(&config, &score), 1.0 + term.cost);
         assert!((penalty(&config, &score) - 1.25).abs() < 1e-9);
     }
 

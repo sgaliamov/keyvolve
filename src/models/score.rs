@@ -567,115 +567,49 @@ impl ScoreResult {
         crate::math::ratio(self.right_column_effort[4], self.effort)
     }
 
-    // Column balances: left/right effort delta per finger as signed percent.
-
-    /// Pinky left/right balance as signed percent of total effort.
-    /// Range: -100 (all right) to +100 (all left). 0 = balanced.
+    /// Left minus right pinky effort share, in percentage points.
     pub fn pinky_balance(&self) -> f64 {
-        let left = self.left_column_effort[0];
-        let right = self.right_column_effort[0];
-        let total = left + right;
-        if total == 0.0 {
-            0.0
-        } else {
-            (left - right) / total * 100.0
-        }
+        self.mirrored_column_balance_deltas()[0]
     }
 
-    /// Ring left/right balance as signed percent of total effort.
+    /// Left minus right ring effort share, in percentage points.
     pub fn ring_balance(&self) -> f64 {
-        let left = self.left_column_effort[1];
-        let right = self.right_column_effort[1];
-        let total = left + right;
-        if total == 0.0 {
-            0.0
-        } else {
-            (left - right) / total * 100.0
-        }
+        self.mirrored_column_balance_deltas()[1]
     }
 
-    /// Middle left/right balance as signed percent of total effort.
+    /// Left minus right middle effort share, in percentage points.
     pub fn middle_balance(&self) -> f64 {
-        let left = self.left_column_effort[2];
-        let right = self.right_column_effort[2];
-        let total = left + right;
-        if total == 0.0 {
-            0.0
-        } else {
-            (left - right) / total * 100.0
-        }
+        self.mirrored_column_balance_deltas()[2]
     }
 
-    /// Index (inner) left/right balance as signed percent of total effort.
+    /// Left minus right inner-index effort share, in percentage points.
     pub fn index_inner_balance(&self) -> f64 {
-        let left = self.left_column_effort[3];
-        let right = self.right_column_effort[3];
-        let total = left + right;
-        if total == 0.0 {
-            0.0
-        } else {
-            (left - right) / total * 100.0
-        }
+        self.mirrored_column_balance_deltas()[3]
     }
 
-    /// Index (outer) left/right balance as signed percent of total effort.
+    /// Left minus right outer-index effort share, in percentage points.
     pub fn index_outer_balance(&self) -> f64 {
-        let left = self.left_column_effort[4];
-        let right = self.right_column_effort[4];
-        let total = left + right;
-        if total == 0.0 {
-            0.0
-        } else {
-            (left - right) / total * 100.0
-        }
+        self.mirrored_column_balance_deltas()[4]
     }
 
-    /// Pinky same-finger row-switch left/right balance as signed percent of total cost.
+    /// Left minus right pinky row-switch rate, in percentage points.
     pub fn pinky_row_switch_balance(&self) -> f64 {
-        let left = self.left_finger_row_switch_cost[0] as f64;
-        let right = self.right_finger_row_switch_cost[0] as f64;
-        let total = left + right;
-        if total == 0.0 {
-            0.0
-        } else {
-            (left - right) / total * 100.0
-        }
+        self.mirrored_finger_row_switch_balance_deltas()[0]
     }
 
-    /// Ring same-finger row-switch left/right balance as signed percent of total cost.
+    /// Left minus right ring row-switch rate, in percentage points.
     pub fn ring_row_switch_balance(&self) -> f64 {
-        let left = self.left_finger_row_switch_cost[1] as f64;
-        let right = self.right_finger_row_switch_cost[1] as f64;
-        let total = left + right;
-        if total == 0.0 {
-            0.0
-        } else {
-            (left - right) / total * 100.0
-        }
+        self.mirrored_finger_row_switch_balance_deltas()[1]
     }
 
-    /// Middle same-finger row-switch left/right balance as signed percent of total cost.
+    /// Left minus right middle row-switch rate, in percentage points.
     pub fn middle_row_switch_balance(&self) -> f64 {
-        let left = self.left_finger_row_switch_cost[2] as f64;
-        let right = self.right_finger_row_switch_cost[2] as f64;
-        let total = left + right;
-        if total == 0.0 {
-            0.0
-        } else {
-            (left - right) / total * 100.0
-        }
+        self.mirrored_finger_row_switch_balance_deltas()[2]
     }
 
-    /// Merged-index same-finger row-switch left/right balance as signed percent of total cost.
+    /// Left minus right merged-index row-switch rate, in percentage points.
     pub fn index_row_switch_balance(&self) -> f64 {
-        let left = self.left_finger_row_switch_cost[3] as f64;
-        let right = self.right_finger_row_switch_cost[3] as f64;
-        let total = left + right;
-        if total == 0.0 {
-            0.0
-        } else {
-            (left - right) / total * 100.0
-        }
+        self.mirrored_finger_row_switch_balance_deltas()[3]
     }
 
     /// Difference between mirrored left/right column effort ratios, in percentage points.
@@ -831,6 +765,8 @@ impl ScoreResult {
             // keeps every share attached to the same finger.
             left_column_effort: self.right_column_effort,
             right_column_effort: self.left_column_effort,
+            left_column_count: self.right_column_count,
+            right_column_count: self.left_column_count,
             left_finger_row_switch_cost: self.right_finger_row_switch_cost,
             right_finger_row_switch_cost: self.left_finger_row_switch_cost,
             left_row_effort: self.right_row_effort,
@@ -1211,13 +1147,15 @@ mod tests {
         assert_eq!(balanced.index_inner_balance(), 0.0);
         assert_eq!(balanced.index_outer_balance(), 0.0);
 
-        // Left pinky at 6.0, right at 3.0: delta (6-3)/(6+3)*100 = 33.33%
+        // Pinky shares are 6% and 3% of the layout, not of the pinky pair.
         let skewed = ScoreResult {
-            left_column_effort: [6.0, 0.0, 0.0, 0.0, 0.0],
+            effort: 100.0,
+            left_column_effort: [6.0, 91.0, 0.0, 0.0, 0.0],
             right_column_effort: [3.0, 0.0, 0.0, 0.0, 0.0],
             ..Default::default()
         };
-        assert!((skewed.pinky_balance() - 33.33333333).abs() < 1e-6);
+        assert!((skewed.pinky_balance() - 3.0).abs() < 1e-9);
+        assert_eq!(skewed.mirror().pinky_balance(), -skewed.pinky_balance());
     }
 
     #[test]
@@ -1232,20 +1170,23 @@ mod tests {
         assert_eq!(balanced.middle_row_switch_balance(), 0.0);
         assert_eq!(balanced.index_row_switch_balance(), 0.0);
 
-        // Test row-switch balance percentages (left - right) / (left + right) * 100.
+        // A tiny gap, an unused finger, equal rates with different counts,
+        // and index rates normalized by both index columns.
         let skewed = ScoreResult {
-            left_finger_row_switch_cost: [6, 4, 3, 2],
-            right_finger_row_switch_cost: [3, 8, 6, 8],
+            left_column_count: [2000, 0, 30, 4, 6],
+            right_column_count: [1000, 20, 60, 15, 5],
+            left_finger_row_switch_cost: [1, 0, 3, 2],
+            right_finger_row_switch_cost: [1, 1, 6, 8],
             ..Default::default()
         };
-        // pinky: (6-3)/(6+3)*100 = 33.33%
-        assert!((skewed.pinky_row_switch_balance() - 33.33333333).abs() < 1e-6);
-        // ring: (4-8)/(4+8)*100 = -33.33%
-        assert!((skewed.ring_row_switch_balance() - (-33.33333333)).abs() < 1e-6);
-        // middle: (3-6)/(3+6)*100 = -33.33%
-        assert!((skewed.middle_row_switch_balance() - (-33.33333333)).abs() < 1e-6);
-        // index: (2-8)/(2+8)*100 = -60.0%
-        assert!((skewed.index_row_switch_balance() - (-60.0)).abs() < 1e-6);
+        assert!((skewed.pinky_row_switch_balance() + 0.05).abs() < 1e-9);
+        assert_eq!(skewed.ring_row_switch_balance(), -5.0);
+        assert_eq!(skewed.middle_row_switch_balance(), 0.0);
+        assert_eq!(skewed.index_row_switch_balance(), -20.0);
+        assert_eq!(
+            skewed.mirror().mirrored_finger_row_switch_balance_deltas(),
+            skewed.mirrored_finger_row_switch_balance_deltas().map(|v| -v)
+        );
     }
 
     #[test]
@@ -1509,6 +1450,8 @@ mod tests {
     #[test]
     fn csv_appends_explicit_metric_columns_at_the_end() {
         let s = ScoreResult {
+            left_column_count: [0, 0, 0, 4, 6],
+            right_column_count: [0, 0, 0, 4, 6],
             left_finger_row_switch_cost: [0, 0, 0, 2],
             right_finger_row_switch_cost: [0, 0, 0, 8],
             ..Default::default()

@@ -243,12 +243,12 @@ evaluator:
   indexInnerRatio: { type: max, value: 12, weight: 1.0 }
   indexOuterRatio: { type: max, value: 8, weight: 1.0 }
 
-  # Per-finger left/right effort balance.
-  pinkyBalance: { type: max, value: 10, weight: 0.25 }
-  ringBalance: { type: max, value: 10, weight: 0.25 }
-  middleBalance: { type: max, value: 10, weight: 0.25 }
-  indexInnerBalance: { type: max, value: 10, weight: 0.25 }
-  indexOuterBalance: { type: max, value: 10, weight: 0.25 }
+  # Left minus right shares of total effort (percentage points, soft limits).
+  pinkyBalance: { type: max, value: 2, weight: 0.25 }
+  ringBalance: { type: max, value: 2, weight: 0.25 }
+  middleBalance: { type: max, value: 2, weight: 0.25 }
+  indexInnerBalance: { type: max, value: 2, weight: 0.25 }
+  indexOuterBalance: { type: max, value: 2, weight: 0.25 }
 
   # Per-finger same-finger row-switch ratio caps.
   pinkyRowSwitchRatio: { type: max, value: 3, weight: 0.5 }
@@ -256,11 +256,11 @@ evaluator:
   middleRowSwitchRatio: { type: max, value: 8, weight: 0.5 }
   indexRowSwitchRatio: { type: max, value: 8, weight: 0.5 }
 
-  # Per-finger same-finger row-switch left/right balance.
-  pinkyRowSwitchBalance: { type: max, value: 5, weight: 0.1 }
-  ringRowSwitchBalance: { type: max, value: 5, weight: 0.1 }
-  middleRowSwitchBalance: { type: max, value: 5, weight: 0.1 }
-  indexRowSwitchBalance: { type: max, value: 5, weight: 0.1 }
+  # Left minus right per-finger row-switch rates (percentage points, soft limits).
+  pinkyRowSwitchBalance: { type: max, value: 2, weight: 0.1 }
+  ringRowSwitchBalance: { type: max, value: 2, weight: 0.1 }
+  middleRowSwitchBalance: { type: max, value: 2, weight: 0.1 }
+  indexRowSwitchBalance: { type: max, value: 2, weight: 0.1 }
 
 # Genetic Algorithm parameters.
 ga:
