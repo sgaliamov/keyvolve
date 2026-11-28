@@ -96,7 +96,7 @@ optimization:
   corpusStats: data/stats/stats.json
 
   # Seed layout CSVs to load before GA starts; null means none.
-  # input: data/layouts.all.csv
+  input: data/layouts.csv
 
   # Layout CSV written after optimization.
   output: data/layouts.csv
