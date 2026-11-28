@@ -2,7 +2,6 @@ pub mod config;
 use crate::{
     evaluator::LayoutEvaluator,
     models::{Layout, ScoreResult},
-    modes::log_breakdown,
     output::{write_evaluation_files, write_layouts},
 };
 use cliffa::cli::AppHandle;
@@ -28,10 +27,6 @@ pub fn evaluate(
     if app.should_finish() {
         info!("Evaluation interrupted; skipped writing output");
         return Ok(());
-    }
-
-    if let Some((layout, score, _)) = scored.first() {
-        log_breakdown(&evaluator, layout, score);
     }
 
     write_layouts(&scored, cfg.print, None, true, cfg.e_side)?;
@@ -66,9 +61,6 @@ pub fn evaluate_in_place(
     }
     sort_scored(&mut all_scored);
 
-    if let Some((layout, score, _)) = all_scored.first() {
-        log_breakdown(&evaluator, layout, score);
-    }
     write_layouts(&all_scored, cfg.print, None, true, cfg.e_side)?;
     if !write_evaluation_files(&per_file, cfg.e_side, || app.should_finish())? {
         info!("Evaluation interrupted; skipped rewriting input files");

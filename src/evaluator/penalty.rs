@@ -22,14 +22,6 @@
 //! `sharpness` shapes the whole trade-off: for `max` at `4`, half the limit costs
 //! `weight / 16` and double the limit costs `16 · weight`.
 //!
-//! # Tuning with the breakdown table
-//!
-//! [`ScoreResult::breakdown`] emits one [`TermReport`] per configured metric; [`table`] renders them.
-//! `share` says who pays the penalty now; `pressure` (marginal cost per percentage point)
-//! says who wins the next point of movement. A metric resting off its goal has lower
-//! pressure than its opponents — raise its weight or tighten its tolerance. Two off-goal
-//! metrics with matching pressures signal a physical conflict no weight can fix.
-//!
 //! # Metric catalog
 //!
 //! | metric               | meaning                          |
@@ -95,260 +87,95 @@
 //! Fitness stays comparable across corpus sizes; `W/P` shifts it slightly across corpora
 //! with different average word length.
 
-use crate::evaluator::{LayoutEvaluatorConfig, TermReport};
-use crate::models::{ScoreResult, Target};
+use crate::evaluator::LayoutEvaluatorConfig;
+use crate::models::ScoreResult;
 
 /// Penalty multiplier for a scored corpus. `1.0` = neutral, higher = worse layout.
 /// See the module docs for the algebra behind each factor.
 pub fn penalty(config: &LayoutEvaluatorConfig, r: &ScoreResult) -> f64 {
-    1.0 + terms(config, r).map(|t| t.cost).sum::<f64>()
-}
-
-/// Render breakdown rows as an aligned table with a share-of-penalty column.
-pub fn table(terms: &[TermReport]) -> String {
-    let name_width = terms.iter().map(|t| t.name.len() + 2).fold(22, usize::max);
-    let total: f64 = terms.iter().map(|t| t.cost).sum();
-    let share = |cost: f64| {
-        if total > 0.0 {
-            100.0 * cost / total
-        } else {
-            0.0
-        }
-    };
-
-    let header = format!(
-        "{:<name_width$}{:>9}{:>9}{:>8}{:>12}{:>8}{:>12}",
-        "metric", "value", "goal", "dev", "cost", "share", "pressure"
-    );
-
-    terms
-        .iter()
-        .map(|t| {
-            format!(
-                "{:<name_width$}{:>9.2}{:>9.2}{:>8.2}{:>12.4}{:>7.1}%{:>12.4}",
-                t.name,
-                t.value,
-                t.goal,
-                t.deviation,
-                t.cost,
-                share(t.cost),
-                t.pressure
-            )
-        })
-        .fold(header, |acc, row| acc + "\n" + &row)
-}
-
-/// Metric name paired with its penalty contribution; metrics without a target drop out.
-/// Values are normalized to percent: `*_ratio` metrics are fractions and scale by 100,
-/// `*_imbalance` metrics already come as percent. Behavior comes from each target's type.
-fn terms<'a>(
-    config: &'a LayoutEvaluatorConfig,
-    r: &ScoreResult,
-) -> impl Iterator<Item = TermReport> + 'a {
     let t = config.targets;
 
-    [
+    // Ratios are fractions; imbalances and balances already use percent units.
+    let costs = [
+        (t.row_switch_ratio, r.row_switch_ratio() * 100.0),
+        (t.hand_switch_ratio, r.hand_switch_ratio() * 100.0),
+        (t.sfs_ratio, r.sfs_ratio() * 100.0),
         (
-            "row_switch_ratio",
-            t.row_switch_ratio,
-            r.row_switch_ratio() * 100.0,
-        ),
-        (
-            "hand_switch_ratio",
-            t.hand_switch_ratio,
-            r.hand_switch_ratio() * 100.0,
-        ),
-        ("sfs_ratio", t.sfs_ratio, r.sfs_ratio() * 100.0),
-        (
-            "directional_outward_ratio",
             t.directional_outward_ratio,
             r.directional_outward_ratio() * 100.0,
         ),
+        (t.efforts_imbalance, r.efforts_imbalance()),
+        (t.hands_imbalance, r.hands_imbalance()),
+        (t.roll_imbalance, r.roll_imbalance()),
+        (t.row_switch_imbalance, r.row_switch_imbalance()),
+        (t.streak_imbalance, r.streak_imbalance()),
+        (t.home_row_balance, r.home_row_balance()),
+        (t.top_row_ratio, r.top_row_ratio() * 100.0),
+        (t.home_row_ratio, r.home_row_ratio() * 100.0),
+        (t.bottom_row_ratio, r.bottom_row_ratio() * 100.0),
+        (t.pinky_ratio, r.left_pinky_ratio() * 100.0),
+        (t.ring_ratio, r.left_ring_ratio() * 100.0),
+        (t.middle_ratio, r.left_middle_ratio() * 100.0),
+        (t.index_inner_ratio, r.left_index_inner_ratio() * 100.0),
+        (t.index_outer_ratio, r.left_index_outer_ratio() * 100.0),
+        (t.pinky_ratio, r.right_pinky_ratio() * 100.0),
+        (t.ring_ratio, r.right_ring_ratio() * 100.0),
+        (t.middle_ratio, r.right_middle_ratio() * 100.0),
+        (t.index_inner_ratio, r.right_index_inner_ratio() * 100.0),
+        (t.index_outer_ratio, r.right_index_outer_ratio() * 100.0),
         (
-            "efforts_imbalance",
-            t.efforts_imbalance,
-            r.efforts_imbalance(),
-        ),
-        ("hands_imbalance", t.hands_imbalance, r.hands_imbalance()),
-        ("roll_imbalance", t.roll_imbalance, r.roll_imbalance()),
-        (
-            "row_switch_imbalance",
-            t.row_switch_imbalance,
-            r.row_switch_imbalance(),
-        ),
-        ("streak_imbalance", t.streak_imbalance, r.streak_imbalance()),
-        ("home_row_balance", t.home_row_balance, r.home_row_balance()),
-        ("top_row_ratio", t.top_row_ratio, r.top_row_ratio() * 100.0),
-        (
-            "home_row_ratio",
-            t.home_row_ratio,
-            r.home_row_ratio() * 100.0,
-        ),
-        (
-            "bottom_row_ratio",
-            t.bottom_row_ratio,
-            r.bottom_row_ratio() * 100.0,
-        ),
-        (
-            "left_pinky_ratio",
-            t.pinky_ratio,
-            r.left_pinky_ratio() * 100.0,
-        ),
-        ("left_ring_ratio", t.ring_ratio, r.left_ring_ratio() * 100.0),
-        (
-            "left_middle_ratio",
-            t.middle_ratio,
-            r.left_middle_ratio() * 100.0,
-        ),
-        (
-            "left_index_inner_ratio",
-            t.index_inner_ratio,
-            r.left_index_inner_ratio() * 100.0,
-        ),
-        (
-            "left_index_outer_ratio",
-            t.index_outer_ratio,
-            r.left_index_outer_ratio() * 100.0,
-        ),
-        (
-            "right_pinky_ratio",
-            t.pinky_ratio,
-            r.right_pinky_ratio() * 100.0,
-        ),
-        (
-            "right_ring_ratio",
-            t.ring_ratio,
-            r.right_ring_ratio() * 100.0,
-        ),
-        (
-            "right_middle_ratio",
-            t.middle_ratio,
-            r.right_middle_ratio() * 100.0,
-        ),
-        (
-            "right_index_inner_ratio",
-            t.index_inner_ratio,
-            r.right_index_inner_ratio() * 100.0,
-        ),
-        (
-            "right_index_outer_ratio",
-            t.index_outer_ratio,
-            r.right_index_outer_ratio() * 100.0,
-        ),
-        (
-            "left_pinky_row_switch_ratio",
             t.pinky_row_switch_ratio,
             r.left_pinky_row_switch_ratio() * 100.0,
         ),
         (
-            "left_ring_row_switch_ratio",
             t.ring_row_switch_ratio,
             r.left_ring_row_switch_ratio() * 100.0,
         ),
         (
-            "left_middle_row_switch_ratio",
             t.middle_row_switch_ratio,
             r.left_middle_row_switch_ratio() * 100.0,
         ),
         (
-            "left_index_row_switch_ratio",
             t.index_row_switch_ratio,
             r.left_index_row_switch_ratio() * 100.0,
         ),
         (
-            "right_pinky_row_switch_ratio",
             t.pinky_row_switch_ratio,
             r.right_pinky_row_switch_ratio() * 100.0,
         ),
         (
-            "right_ring_row_switch_ratio",
             t.ring_row_switch_ratio,
             r.right_ring_row_switch_ratio() * 100.0,
         ),
         (
-            "right_middle_row_switch_ratio",
             t.middle_row_switch_ratio,
             r.right_middle_row_switch_ratio() * 100.0,
         ),
         (
-            "right_index_row_switch_ratio",
             t.index_row_switch_ratio,
             r.right_index_row_switch_ratio() * 100.0,
         ),
-        ("pinky_balance", t.pinky_balance, r.pinky_balance()),
-        ("ring_balance", t.ring_balance, r.ring_balance()),
-        ("middle_balance", t.middle_balance, r.middle_balance()),
-        (
-            "index_inner_balance",
-            t.index_inner_balance,
-            r.index_inner_balance(),
-        ),
-        (
-            "index_outer_balance",
-            t.index_outer_balance,
-            r.index_outer_balance(),
-        ),
-        (
-            "pinky_row_switch_balance",
-            t.pinky_row_switch_balance,
-            r.pinky_row_switch_balance(),
-        ),
-        (
-            "ring_row_switch_balance",
-            t.ring_row_switch_balance,
-            r.ring_row_switch_balance(),
-        ),
-        (
-            "middle_row_switch_balance",
-            t.middle_row_switch_balance,
-            r.middle_row_switch_balance(),
-        ),
-        (
-            "index_row_switch_balance",
-            t.index_row_switch_balance,
-            r.index_row_switch_balance(),
-        ),
+        (t.pinky_balance, r.pinky_balance()),
+        (t.ring_balance, r.ring_balance()),
+        (t.middle_balance, r.middle_balance()),
+        (t.index_inner_balance, r.index_inner_balance()),
+        (t.index_outer_balance, r.index_outer_balance()),
+        (t.pinky_row_switch_balance, r.pinky_row_switch_balance()),
+        (t.ring_row_switch_balance, r.ring_row_switch_balance()),
+        (t.middle_row_switch_balance, r.middle_row_switch_balance()),
+        (t.index_row_switch_balance, r.index_row_switch_balance()),
     ]
     .into_iter()
-    .filter_map(move |(name, target, value)| {
-        target.map(|t| report(name, t, value, config.sharpness))
-    })
-}
-
-/// Build one diagnostic row from a configured goal and its measured value.
-fn report(name: &'static str, t: Target, value: f64, sharpness: f64) -> TermReport {
-    let deviation = t.deviation(value);
-    TermReport {
-        name,
-        value,
-        goal: t.value,
-        deviation,
-        cost: t.weight * deviation.powf(sharpness),
-        pressure: t.weight * sharpness * deviation.powf(sharpness - 1.0) / t.norm(),
-    }
+    .filter_map(|(target, value)| {
+        target.map(|t| t.weight * t.deviation(value).powf(config.sharpness))
+    });
+    1.0 + costs.sum::<f64>()
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::models::Targets;
-
-    /// A layout skewed on every axis, so no factor sits at its neutral value.
-    fn skewed() -> ScoreResult {
-        ScoreResult {
-            left_count: 9,
-            right_count: 3,
-            left_rolls: 6,
-            right_rolls: 1,
-            left_row_switch_cost: 4,
-            right_row_switch_cost: 1,
-            left_effort: 30.0,
-            right_effort: 10.0,
-            left_finger_row_switch_cost: [6, 4, 3, 2],
-            right_finger_row_switch_cost: [3, 8, 6, 8],
-            ..Default::default()
-        }
-    }
+    use crate::models::{Target, Targets};
 
     // Targets mode.
 
@@ -534,70 +361,15 @@ mod tests {
             ..Default::default()
         };
 
-        // `skewed` has no row switches relative to nothing else configured.
-        let only_row = penalty(&config, &skewed());
-        let terms = skewed().breakdown(&config);
-
-        assert_eq!(terms.len(), 1);
-        assert_eq!(terms[0].name, "row_switch_ratio");
-        assert_eq!(only_row, 1.0 + terms[0].cost);
-    }
-
-    /// Breakdown ranks offenders so the loudest metric is obvious while tuning.
-    #[test]
-    fn breakdown_lists_worst_offender_first() {
-        let terms = skewed().breakdown(&targets_config());
-
-        assert!(terms.windows(2).all(|w| w[0].cost >= w[1].cost));
-        assert_eq!(terms.len(), 40);
-    }
-
-    /// Pressure is zero at the goal and grows with the miss — the "who wins the next
-    /// percentage point" number the tuning table is built around.
-    #[test]
-    fn pressure_is_zero_at_goal_and_grows_off_it() {
-        let config = LayoutEvaluatorConfig {
-            sharpness: 4.0,
-            targets: Targets {
-                top_row_ratio: Some(Target::target(25.0, 1.0)),
-                ..Default::default()
-            },
+        // Row-switch ratio is 20%; the nonzero hand-switch and imbalance metrics are unset.
+        let score = ScoreResult {
+            left_count: 8,
+            right_count: 2,
+            left_row_switch_cost: 2,
+            hand_switches: 5,
             ..Default::default()
         };
-        let term = |top| {
-            let score = ScoreResult {
-                effort: 100.0,
-                left_row_effort: [top, 0.0, 0.0],
-                ..Default::default()
-            };
-            score.breakdown(&config)[0]
-        };
-
-        assert_eq!(term(25.0).pressure, 0.0);
-        // At the tolerance edge: w · s · dev^(s−1) / tol = 1 · 4 · 1 / 5.
-        assert_eq!(term(20.0).pressure, 0.8);
-        assert!(term(15.0).pressure > term(20.0).pressure);
-    }
-
-    /// Long metric names do not shift the numeric columns relative to shorter names.
-    #[test]
-    fn table_renders_header_and_rows() {
-        let mut terms = skewed().breakdown(&targets_config());
-        terms[0].name = "right_middle_row_switch_ratio";
-        let rendered = table(&terms);
-        let lines: Vec<_> = rendered.lines().collect();
-
-        assert_eq!(lines.len(), terms.len() + 1);
-        assert!(lines[0].starts_with("metric"));
-        assert!(lines[1].starts_with(terms[0].name));
-        assert!(lines[1].contains('%'));
-        let value_end = lines[0].find("value").unwrap() + "value".len();
-        for (line, term) in lines[1..].iter().zip(&terms) {
-            assert_eq!(
-                &line[value_end - 9..value_end],
-                format!("{:>9.2}", term.value)
-            );
-        }
+        assert_eq!(penalty(&config, &score), 2.0);
     }
 
     /// Finger row-switch balance knobs use the same max-limit algebra as other balance caps.
@@ -619,14 +391,11 @@ mod tests {
             ..Default::default()
         };
 
-        let term = score.breakdown(&config)[0];
-        assert_eq!(term.value, score.pinky_row_switch_balance());
-        assert!((term.value - 2.0).abs() < 1e-9);
-        assert_eq!(penalty(&config, &score), 1.0 + term.cost);
+        assert!((score.pinky_row_switch_balance() - 2.0).abs() < 1e-9);
         assert!((penalty(&config, &score) - 1.25).abs() < 1e-9);
     }
 
-    /// SFS target contributes to penalty, not only breakdown/CSV output.
+    /// SFS target contributes to fitness, not just CSV output.
     #[test]
     fn sfs_ratio_changes_penalty_when_configured() {
         let config = LayoutEvaluatorConfig {

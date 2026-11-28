@@ -12,8 +12,8 @@ calibrate it either: it compares bigrams pairwise, and a typist can't separate "
 reactivation" from "awkward keys" in one trial.
 
 So SFS is a yes/no detector with a configured weight, like `rowSwitchRatio`. It flags the
-pattern without sizing it per instance. Tune the weight from the
-[breakdown table](penalty.md#breakdown-table-and-tuning).
+pattern without sizing it per instance. Use the CSV `sfs_ratio` to
+[tune the target](penalty.md#tuning).
 
 ## Match condition
 
@@ -42,5 +42,4 @@ couldn't measure it. No redirect metric.
 | ----- | ---- |
 | `evaluator.sfsRatio` | Optional target, no default. Example: `{ type: max, value: 6, weight: 1 }`. |
 | Metric | `sfs_ratio = 100 × sfs_count / P` ([penalty.md](penalty.md#press-patterns)) |
-| Breakdown table | `sfs_ratio` row when the target is set |
 | CSV | `sfs_ratio`, `sfs_count` columns |

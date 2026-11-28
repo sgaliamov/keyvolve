@@ -27,8 +27,8 @@ metricName: { type: max|target, value: <number>, weight: <number>, tolerance: <n
 | `tolerance` | `target` only: accepted miss in percentage points. Default `5`.                              |
 
 ```text
-max:    deviation = |value| / target.value        norm = target.value
-target: deviation = |value - target.value| / tolerance   norm = tolerance
+max:    deviation = |value| / target.value
+target: deviation = |value - target.value| / tolerance
 ```
 
 Deviation `1.0` = accepted edge → costs exactly `weight`. So `value`/`tolerance` normalize,
@@ -49,26 +49,11 @@ Config-wide exponent `evaluator.sharpness`. Default `4`.
 
 Higher → forgiving under the edge, brutal over it. `1.0` → linear.
 
-## Breakdown table and tuning
+## Tuning
 
-`evaluate` and `optimize` log one row per configured metric for the best layout, highest
-`cost` first. No targets set → no table.
-
-```text
-metric                    value     goal     dev        cost   share    pressure
-row_switch_ratio           6.20     8.00    0.78      0.3702   12.1%      0.7802
-hand_switch_ratio         41.30    38.00    1.09      1.4116   46.2%      0.5343
-```
-
-- `share` - term's percent of total penalty.
-- `pressure` - marginal cost per percentage point: `weight · sharpness · deviation^(sharpness-1) / norm`.
-
-Tuning loop:
-
-1. Top rows (highest `share`) → where the penalty goes now.
-2. High `share` + low `pressure` → GA not pushing it. Raise `weight` or tighten `value`/`tolerance`.
-3. Two off-goal metrics with similar `pressure` → physical conflict. Weights won't fix it; relax one.
-4. Re-run.
+1. Compare the best layouts' [CSV metrics](evaluate.md#csv) with the configured goals.
+2. To compare penalty contributions, compute `weight · deviation^sharpness` for each configured metric.
+3. Adjust `weight`, `value`, or `tolerance`, then re-score the same layouts to compare the effect.
 
 ## Metric catalog
 
@@ -88,7 +73,7 @@ delta_pp(left_ratio, right_ratio) = 100 · (left_ratio − right_ratio)
 `signed_imbalance_percent`: `L = 2R` → `+100`, `R = 2L` → `−100`. The one-side-zero case is a
 guardrail for broken layouts, not the limit (true limit is `±∞`).
 
-These values feed both reports and the fitness penalty in `evaluate` and `optimize`.
+These values feed both CSV output and the fitness penalty in `evaluate` and `optimize`.
 Re-score saved layouts with [evaluate](evaluate.md) if their CSVs were generated using the
 old asymmetric `(L / R − 1) · 100` formula; their metrics and fitness may be stale.
 
@@ -126,8 +111,7 @@ Row ratios sum to `100%`; use `type: target` with goals that also sum to `100`.
 
 ### Columns
 
-One target per finger, applied to each hand separately (breakdown shows `left_*` and `right_*`
-rows). Denominator is total effort of both hands.
+One target per finger, applied to each hand separately. Denominator is total effort of both hands.
 
 | Config field      | Formula (per hand)                          |
 | ----------------- | ------------------------------------------- |

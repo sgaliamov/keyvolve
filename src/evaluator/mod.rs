@@ -1,13 +1,11 @@
 mod config;
 pub mod corpus;
-pub mod penalty;
-mod term_report;
+mod penalty;
 
 #[allow(unused_imports)]
 pub use crate::models::{Target, TargetType, Targets};
 pub use config::LayoutEvaluatorConfig;
 pub use corpus::CorpusCounts;
-pub use term_report::TermReport;
 
 use crate::models::{Keyboard, Keys, ScoreResult, row_distance, slot};
 #[cfg(test)]
@@ -61,11 +59,6 @@ impl LayoutEvaluator {
             config,
             counts,
         }
-    }
-
-    /// Static scoring knobs for diagnostics and penalty tuning.
-    pub fn config(&self) -> &LayoutEvaluatorConfig {
-        &self.config
     }
 
     /// Score a single word against a layout. Test-only; production scores via
@@ -268,13 +261,17 @@ mod tests {
             assert_eq!(penalty(&config, &score), penalty(&config, &mirrored));
             assert_eq!(score.row_balances(), mirrored.row_balances().map(|v| -v));
 
-            let terms = score.breakdown(&config);
-            assert_eq!(terms.len(), 6);
-            for (term, mirrored_term) in terms.iter().zip(mirrored.breakdown(&config)) {
-                assert_eq!(term.name, mirrored_term.name);
-                assert_ne!(term.value, 0.0, "{} must exercise skew", term.name);
-                assert_eq!(term.value, -mirrored_term.value, "{}", term.name);
-                assert_eq!(term.cost, mirrored_term.cost, "{}", term.name);
+            for metric in [
+                ScoreResult::efforts_imbalance,
+                ScoreResult::hands_imbalance,
+                ScoreResult::roll_imbalance,
+                ScoreResult::row_switch_imbalance,
+                ScoreResult::streak_imbalance,
+                ScoreResult::home_row_balance,
+            ] {
+                let value = metric(&score);
+                assert_ne!(value, 0.0);
+                assert_eq!(value, -metric(&mirrored));
             }
         }
     }

@@ -73,14 +73,6 @@ impl Target {
             TargetType::Target => (value - self.value).abs() / self.tolerance,
         }
     }
-
-    /// Normalizer mapping percentage points to deviation units; the accepted edge.
-    pub fn norm(&self) -> f64 {
-        match self.kind {
-            TargetType::Max => self.value,
-            TargetType::Target => self.tolerance,
-        }
-    }
 }
 
 #[cfg(test)]

@@ -102,7 +102,7 @@ keys_1,...,keys_6,name,fitness,row_switch_ratio,...
 ```
 
 Rows are sorted by fitness within each home-row group, and the best group champions are kept in the
-final output. The run also logs a penalty breakdown for the top layout before saving.
+final output.
 
 Final console results use the same [compact summary](../evaluation/evaluate.md#console) as
 `evaluate`: key groups, fitness and raw effort. Pool numbers and detailed metric

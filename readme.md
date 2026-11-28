@@ -78,7 +78,7 @@ Run scripts from the repository root:
 | Mode          | Description                                        |
 | ------------- | -------------------------------------------------- |
 | `optimize`    | Run GA, append results to `layouts.csv`            |
-| `evaluate`    | Score layout CSVs, print best + penalty breakdown  |
+| `evaluate`    | Score layout CSVs and print the top layouts        |
 | `synthesise`  | Build digraph CSV + fake-word corpus from raw text |
 | `merge`       | Merge/clean `.txt` files into one corpus           |
 | `stats`       | Build corpus stats JSON used by evaluate/optimize  |

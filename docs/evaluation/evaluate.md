@@ -106,11 +106,10 @@ With `output` set:
    When `filterInvalid` is enabled, compile placement rules first and filter loaded layouts before scoring.
 2. Score all layouts.
 3. Sort by fitness, best first.
-4. Log the [penalty breakdown](penalty.md#breakdown-table-and-tuning) of the best layout.
-5. Print the top `print` layouts.
-6. Write all layouts to `output`.
+4. Print the top `print` layouts.
+5. Write all layouts to `output`.
 
-Without `output`, steps 3-5 run over all files combined, then each `input` file is rewritten
+Without `output`, steps 3-4 run over all files combined, then each `input` file is rewritten
 with only its own layouts, best first.
 
 In-place rewrite replaces the file: rows are re-sorted, re-oriented per `eSide`, extra
@@ -211,10 +210,6 @@ Metric definitions: [penalty.md](penalty.md#metric-catalog). Counters: [scoring.
 
 ### Console
 
-Before the list, the penalty breakdown of the best layout is logged (only when at least one
-target is set). It keeps the metric names, goals, deviations, costs, shares and pressures
-needed for [tuning](penalty.md#breakdown-table-and-tuning).
-
 Each printed layout uses one line: six key groups and a compact score summary,
 separated by ` | `. No blank lines between layouts. The format is the same for every `eSide`:
 
@@ -241,4 +236,4 @@ files updated and others unchanged.
 ## Next steps
 
 Feed good layouts to [optimize](../modes/optimize.md) as seeds (`optimization.input`), or tune `evaluator` targets
-with the breakdown table and re-run. See [readme.md](../../readme.md) for the mode list.
+using the [CSV metrics](penalty.md#tuning) and re-run. See [readme.md](../../readme.md) for the mode list.
