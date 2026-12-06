@@ -52,7 +52,7 @@ Keyboard layout optimizer. Evolves 30-slot layouts with `darwin`, an island-mode
 - Preserve documented behavior and existing public contracts unless the change is intentional.
 - Trace configuration, constraints, generation, mutation, seed repair, evaluator, output, and tests together.
 - Invalid inputs fail explicitly; do not return silent success-shaped fallbacks.
-- Follow [coding conventions](docs/development/coding-conventions.md) and [privacy rules](docs/development/privacy.md).
+- Follow [coding conventions](docs/development/coding-conventions.md).
 - Docs are the spec. Update existing functional docs for intentional observable behavior changes.
 - Do not commit code unless the user explicitly requests a commit.
 - Do not run deployment or other operational commands.
